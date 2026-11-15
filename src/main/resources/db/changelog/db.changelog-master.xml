@@ -10,4 +10,9 @@
                  relativeToChangelogFile="true"
                  encoding="UTF-8"/>
     </changeSet>
+    <changeSet id="002" author="AAMashina">
+        <sqlFile path="changes/002-create-outbox-events-table.sql"
+                 relativeToChangelogFile="true"
+                 encoding="UTF-8"/>
+    </changeSet>
 </databaseChangeLog>
