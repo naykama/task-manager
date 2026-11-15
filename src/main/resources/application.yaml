@@ -19,4 +19,11 @@ spring:
     enabled: true
     default-schema: public
     liquibase-schema: liquibase
-
+server:
+  port: 8080
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    url: /v3/api-docs
