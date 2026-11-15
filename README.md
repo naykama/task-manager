@@ -65,3 +65,17 @@ docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhos
 ```
 docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic order-events --from-beginning
 ```
+## Запуск в Docker
+```
+docker compose up --build -d
+```
+### Проверка:
+```
+docker compose logs app → Liquibase применил changeset'ы, Tomcat слушает 8080.
+curl http://localhost:8080/api/tasks?page=0&size=5.
+http://localhost:8080/swagger-ui/index.html.
+POST /api/tasks → задача создаётся, outbox-запись уходит в Kafka.
+docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list.
+Перезапуск: docker compose restart app — данные сохраняются в volume postgres-data.
+Полный сброс БД: docker compose down -v
+```
