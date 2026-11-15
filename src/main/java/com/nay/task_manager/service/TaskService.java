@@ -68,7 +68,7 @@ public class TaskService {
                         HttpStatus.NOT_FOUND, "User not found: " + userId));
 
         task.assignUser(user);
-        createOutboxEvent(task, "Task", "UserAssigned");
+        outboxRepository.save(createOutboxEvent(task, "Task", "UserAssigned"));
         return TaskMapper.fromTaskToDto(task);
     }
 
