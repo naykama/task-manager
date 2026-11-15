@@ -6,9 +6,12 @@ import com.nay.task_manager.dto.TaskCreateDto;
 import com.nay.task_manager.dto.TaskDto;
 import com.nay.task_manager.entity.OutboxEvent;
 import com.nay.task_manager.entity.Task;
+import com.nay.task_manager.entity.TaskStatus;
+import com.nay.task_manager.entity.User;
 import com.nay.task_manager.mapper.TaskMapper;
 import com.nay.task_manager.repository.OutboxEventRepository;
 import com.nay.task_manager.repository.TaskRepository;
+import com.nay.task_manager.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -27,13 +30,14 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
     private final OutboxEventRepository outboxRepository;
+    private final UserRepository userRepository;
     private final JsonMapper jsonMapper;
 
 
     @Transactional
     public TaskDto createTask(TaskCreateDto dto) {
         Task saved = taskRepository.save(TaskMapper.fromCreateDtoToTask(dto));
-        OutboxEvent event = createOutboxEvent(saved);
+        OutboxEvent event = createOutboxEvent(saved, "Task", "TaskCreated");
         outboxRepository.save(event);
         return TaskMapper.fromTaskToDto(saved);
     }
@@ -53,17 +57,44 @@ public class TaskService {
         return TaskMapper.fromTaskToDto(findTask(id));
     }
 
+    @Transactional
+    public TaskDto assignUser(Integer taskId, Integer userId) {
+        if (userId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "userId is required");
+        }
+        Task task = findTask(taskId);
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found: " + userId));
+
+        task.assignUser(user);
+        createOutboxEvent(task, "Task", "UserAssigned");
+        return TaskMapper.fromTaskToDto(task);
+    }
+
+    @Transactional
+    public TaskDto changeStatus(Integer taskId, TaskStatus status) {
+        if (status == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "status is required");
+        }
+        Task task = findTask(taskId);
+        task.changeStatus(status);
+        return TaskMapper.fromTaskToDto(task);
+    }
+
+
+
     private Task findTask(Integer id) {
         return taskRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Task not found: " + id));
     }
 
-    private OutboxEvent createOutboxEvent(Task task) {
+    private OutboxEvent createOutboxEvent(Task task, String aggregateType, String eventType) {
         return OutboxEvent.builder()
-                .aggregateType("Task")
+                .aggregateType(aggregateType)
                 .aggregateId(task.getId().toString())
-                .eventType("TaskCreated")
+                .eventType(eventType)
                 .payload(jsonMapper.writeValueAsString(task))
                 .status(OutboxEvent.OutboxStatus.PENDING)
                 .createdAt(LocalDateTime.now())

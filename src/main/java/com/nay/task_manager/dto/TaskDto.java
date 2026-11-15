@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 public record TaskDto(Integer id,
                       String title,
-                      User user,
+                      UserDto user,
                       String description,
                       TaskStatus status,
                       LocalDateTime createdAt,

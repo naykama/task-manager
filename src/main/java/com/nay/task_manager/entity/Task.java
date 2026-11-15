@@ -29,4 +29,14 @@ public class Task {
     private TaskStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    public void assignUser(User user) {
+        this.user = user;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void changeStatus(TaskStatus status) {
+        this.status = status;
+        this.updatedAt = LocalDateTime.now();
+    }
 }

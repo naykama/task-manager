@@ -1,16 +1,12 @@
 package com.nay.task_manager.controller;
 
-import com.nay.task_manager.dto.PageResponse;
-import com.nay.task_manager.dto.TaskCreateDto;
-import com.nay.task_manager.dto.TaskDto;
+import com.nay.task_manager.dto.*;
 import com.nay.task_manager.service.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,19 +40,19 @@ public class TaskController {
         return taskService.getTask(id);
     }
 
-//    @PatchMapping("/{id}/assignee")
-//    @Operation(summary = "Назначить исполнителя")
-//    public TaskDto assignUser(@PathVariable Integer id,
-//                              @RequestBody TaskAssignDto request) {
-//        return taskService.assignUser(id, request.userId());
-//    }
-//
-//    @PatchMapping("/{id}/status")
-//    @Operation(summary = "Сменить статус задачи")
-//    public TaskDto changeStatus(@PathVariable Integer id,
-//                                @RequestBody TaskStatusUpdateDto request) {
-//        return taskService.changeStatus(id, request.status());
-//    }
+    @PatchMapping("/{id}/assignee")
+    @Operation(summary = "Назначить исполнителя")
+    public TaskDto assignUser(@PathVariable Integer id,
+                              @RequestBody TaskAssignDto request) {
+        return taskService.assignUser(id, request.userId());
+    }
+
+    @PatchMapping("/{id}/status")
+    @Operation(summary = "Сменить статус задачи")
+    public TaskDto changeStatus(@PathVariable Integer id,
+                                @RequestBody @Valid TaskStatusUpdateDto request) {
+        return taskService.changeStatus(id, request.status());
+    }
 
 
 }
