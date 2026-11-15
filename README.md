@@ -55,3 +55,13 @@ docker run --name task-manager-db -p 5434:5432 -e POSTGRES_USER=postgres -e POST
 ```
 docker run -d --name kafka -p 9092:9092 apache/kafka:latest
 ```
+
+## Проверка
+Как вывести список топиков
+```
+docker exec -it kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+```
+Как прочитать сообщения из топика
+```
+docker exec -it kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic order-events --from-beginning
+```

@@ -1,5 +1,6 @@
 package com.nay.task_manager.controller;
 
+import com.nay.task_manager.dto.PageResponse;
 import com.nay.task_manager.dto.TaskCreateDto;
 import com.nay.task_manager.dto.TaskDto;
 import com.nay.task_manager.service.TaskService;
@@ -7,12 +8,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/tasks")
@@ -29,4 +30,14 @@ public class TaskController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(taskService.createTask(request));
     }
+
+    @GetMapping
+    @Operation(summary = "Получить задачи с пагинацией")
+    public PageResponse<TaskDto> getTasks(
+            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        return taskService.getTasks(pageable);
+    }
+
+
 }
