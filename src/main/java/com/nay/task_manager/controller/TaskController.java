@@ -32,12 +32,31 @@ public class TaskController {
     }
 
     @GetMapping
-    @Operation(summary = "Получить задачи с пагинацией")
     public PageResponse<TaskDto> getTasks(
-            @PageableDefault(size = 20, sort = "createdAt", direction = Sort.Direction.DESC)
-            Pageable pageable) {
-        return taskService.getTasks(pageable);
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return taskService.getTasks(page, size);
     }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Получить задачу по id")
+    public TaskDto getTask(@PathVariable Integer id) {
+        return taskService.getTask(id);
+    }
+
+//    @PatchMapping("/{id}/assignee")
+//    @Operation(summary = "Назначить исполнителя")
+//    public TaskDto assignUser(@PathVariable Integer id,
+//                              @RequestBody TaskAssignDto request) {
+//        return taskService.assignUser(id, request.userId());
+//    }
+//
+//    @PatchMapping("/{id}/status")
+//    @Operation(summary = "Сменить статус задачи")
+//    public TaskDto changeStatus(@PathVariable Integer id,
+//                                @RequestBody TaskStatusUpdateDto request) {
+//        return taskService.changeStatus(id, request.status());
+//    }
 
 
 }
